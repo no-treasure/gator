@@ -26,7 +26,14 @@ func (c *commands) run(s *state, cmd command) error {
 }
 
 func (c *commands) register(name string, f func(*state, command) error) {
-	c.handlers[name] = f
+	if c.handlers == nil {
+		c.handlers = map[CmdName]CmdHandler{
+			name: f,
+		}
+	} else {
+		c.handlers[name] = f
+	}
+
 }
 
 func createCommands() commands {
