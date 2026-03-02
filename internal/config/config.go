@@ -2,7 +2,6 @@ package config
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 )
 
@@ -31,8 +30,6 @@ func Read() (Config, error) {
 	if err := json.Unmarshal(bytes, &config); err != nil {
 		return Config{}, err
 	}
-
-	fmt.Println(config)
 
 	return config, nil
 }
