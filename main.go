@@ -1,14 +1,18 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"os"
 
+	_ "github.com/lib/pq"
 	"github.com/no-treasure/gator/internal/config"
+	"github.com/no-treasure/gator/internal/database"
 )
 
 type state struct {
 	Config *config.Config
+	db     *database.Queries
 }
 
 func main() {
@@ -20,7 +24,17 @@ func main() {
 		os.Exit(1)
 	}
 
-	s := state{Config: &c}
+	db, err := sql.Open("postgres", c.DbUrl)
+
+	if err != nil {
+		fmt.Println(err)
+
+		os.Exit(1)
+	}
+
+	dbQueries := database.New(db)
+
+	s := state{Config: &c, db: dbQueries}
 
 	cmds := createCommands()
 

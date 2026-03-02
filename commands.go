@@ -40,6 +40,7 @@ func createCommands() commands {
 	c := commands{}
 
 	c.register("login", handlerLogin)
+	c.register("register", handlerRegister)
 
 	return c
 }
