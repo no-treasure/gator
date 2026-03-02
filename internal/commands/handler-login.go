@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -7,14 +7,14 @@ import (
 	"os"
 )
 
-func handlerLogin(s *state, cmd command) error {
+func handlerLogin(s *State, cmd Command) error {
 	if len(cmd.Args) == 0 {
 		return errors.New("!ERROR!: Username argument expected")
 	}
 
 	username := cmd.Args[0]
 
-	user, reqErr := s.db.GetUser(context.Background(), username)
+	user, reqErr := s.DB.GetUser(context.Background(), username)
 
 	if reqErr != nil {
 		fmt.Println("There is no such user with this name")

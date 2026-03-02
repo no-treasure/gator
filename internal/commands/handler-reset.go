@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 	"os"
 )
 
-func handlerReset(s *state, cmd command) error {
-	err := s.db.DropUsers(context.Background())
+func handlerReset(s *State, cmd Command) error {
+	err := s.DB.DropUsers(context.Background())
 
 	if err != nil {
 		fmt.Println(err)

@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -11,14 +11,14 @@ import (
 	"github.com/no-treasure/gator/internal/database"
 )
 
-func handlerRegister(s *state, cmd command) error {
+func handlerRegister(s *State, cmd Command) error {
 	if len(cmd.Args) == 0 {
 		return errors.New("!ERROR!: Username argument expected")
 	}
 
 	username := cmd.Args[0]
 
-	newUser, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
+	newUser, err := s.DB.CreateUser(context.Background(), database.CreateUserParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),

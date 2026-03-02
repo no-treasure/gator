@@ -1,21 +1,32 @@
-package main
+package commands
 
-import "errors"
+import (
+	"errors"
+
+	_ "github.com/lib/pq"
+	"github.com/no-treasure/gator/internal/config"
+	"github.com/no-treasure/gator/internal/database"
+)
 
 type CmdName = string
 
-type command struct {
+type Command struct {
 	Name CmdName
 	Args []string
 }
 
-type CmdHandler = func(*state, command) error
+type State struct {
+	Config *config.Config
+	DB     *database.Queries
+}
+
+type CmdHandler = func(*State, Command) error
 
 type commands struct {
 	handlers map[CmdName]CmdHandler
 }
 
-func (c *commands) run(s *state, cmd command) error {
+func (c *commands) Run(s *State, cmd Command) error {
 	command, ok := c.handlers[cmd.Name]
 
 	if !ok {
@@ -25,7 +36,7 @@ func (c *commands) run(s *state, cmd command) error {
 	return command(s, cmd)
 }
 
-func (c *commands) register(name string, f func(*state, command) error) {
+func (c *commands) register(name string, f func(*State, Command) error) {
 	if c.handlers == nil {
 		c.handlers = map[CmdName]CmdHandler{
 			name: f,
@@ -36,7 +47,7 @@ func (c *commands) register(name string, f func(*state, command) error) {
 
 }
 
-func createCommands() commands {
+func CreateCommands() commands {
 	c := commands{}
 
 	c.register("login", handlerLogin)

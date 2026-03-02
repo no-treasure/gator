@@ -6,14 +6,10 @@ import (
 	"os"
 
 	_ "github.com/lib/pq"
+	"github.com/no-treasure/gator/internal/commands"
 	"github.com/no-treasure/gator/internal/config"
 	"github.com/no-treasure/gator/internal/database"
 )
-
-type state struct {
-	Config *config.Config
-	db     *database.Queries
-}
 
 func main() {
 	c, err := config.Read()
@@ -34,9 +30,9 @@ func main() {
 
 	dbQueries := database.New(db)
 
-	s := state{Config: &c, db: dbQueries}
+	s := commands.State{Config: &c, DB: dbQueries}
 
-	cmds := createCommands()
+	cmds := commands.CreateCommands()
 
 	if len(os.Args) < 2 {
 		fmt.Println("Error arguments count")
@@ -46,9 +42,9 @@ func main() {
 
 	commandName := os.Args[1]
 
-	cmd := command{Name: commandName, Args: os.Args[2:]}
+	cmd := commands.Command{Name: commandName, Args: os.Args[2:]}
 
-	cmdError := cmds.run(&s, cmd)
+	cmdError := cmds.Run(&s, cmd)
 
 	if cmdError != nil {
 		fmt.Println(cmdError)
