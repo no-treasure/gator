@@ -14,6 +14,13 @@ func handlerReset(s *State, cmd Command) error {
 		os.Exit(1)
 	}
 
+	errFeeds := s.DB.DropFeeds(context.Background())
+
+	if errFeeds != nil {
+		fmt.Println(errFeeds)
+		os.Exit(1)
+	}
+
 	fmt.Println("Reset complete!")
 
 	return nil
