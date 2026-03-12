@@ -7,6 +7,7 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"time"
 
 	"github.com/google/uuid"
@@ -69,4 +70,55 @@ DELETE FROM feeds
 func (q *Queries) DropFeeds(ctx context.Context) error {
 	_, err := q.db.ExecContext(ctx, dropFeeds)
 	return err
+}
+
+const getFeeds = `-- name: GetFeeds :many
+SELECT
+  feeds.id,
+  feeds.created_at,
+  feeds.updated_at,
+  feeds.name,
+  feeds.url,
+  users.name as "username"
+FROM feeds
+LEFT JOIN users ON feeds.user_id = users.id
+`
+
+type GetFeedsRow struct {
+	ID        uuid.UUID
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	Name      string
+	Url       string
+	Username  sql.NullString
+}
+
+func (q *Queries) GetFeeds(ctx context.Context) ([]GetFeedsRow, error) {
+	rows, err := q.db.QueryContext(ctx, getFeeds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetFeedsRow
+	for rows.Next() {
+		var i GetFeedsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.Name,
+			&i.Url,
+			&i.Username,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

@@ -19,3 +19,14 @@ RETURNING *;
 
 -- name: DropFeeds :exec
 DELETE FROM feeds;
+
+-- name: GetFeeds :many
+SELECT
+  feeds.id,
+  feeds.created_at,
+  feeds.updated_at,
+  feeds.name,
+  feeds.url,
+  users.name as "username"
+FROM feeds
+LEFT JOIN users ON feeds.user_id = users.id;
