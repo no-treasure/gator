@@ -24,9 +24,7 @@ func handlerAddFeed(s *State, cmd Command) error {
 
 	url := cmd.Args[1]
 
-	user := s.Config.CurrentUserName
-
-	reqUser, userErr := s.DB.GetUser(context.Background(), user)
+	user, userErr := s.DB.GetUser(context.Background(), s.Config.CurrentUserName)
 
 	if userErr != nil {
 		fmt.Println("There is no such user with this name")
@@ -36,7 +34,7 @@ func handlerAddFeed(s *State, cmd Command) error {
 	newFeed, reqErr := s.DB.CreateFeed(context.Background(), database.CreateFeedParams{
 		Name:      name,
 		Url:       url,
-		UserID:    uuid.NullUUID{UUID: reqUser.ID, Valid: true},
+		UserID:    uuid.NullUUID{UUID: user.ID, Valid: true},
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 		ID:        uuid.New(),
@@ -44,6 +42,19 @@ func handlerAddFeed(s *State, cmd Command) error {
 
 	if reqErr != nil {
 		fmt.Println(reqErr)
+		os.Exit(1)
+	}
+
+	_, err := s.DB.CreateFeedFollow(context.Background(),
+		database.CreateFeedFollowParams{
+			CreatedAt: time.Now(),
+			UpdatedAt: time.Now(),
+			UserID:    user.ID,
+			FeedID:    newFeed.ID,
+		})
+
+	if err != nil {
+		fmt.Println(err)
 		os.Exit(1)
 	}
 

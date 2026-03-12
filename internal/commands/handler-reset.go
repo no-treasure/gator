@@ -21,6 +21,13 @@ func handlerReset(s *State, cmd Command) error {
 		os.Exit(1)
 	}
 
+	feedFollowsErr := s.DB.DropFeedFollows(context.Background())
+
+	if feedFollowsErr != nil {
+		fmt.Println(feedFollowsErr)
+		os.Exit(1)
+	}
+
 	fmt.Println("Reset complete!")
 
 	return nil
