@@ -72,9 +72,11 @@ func CreateCommands() commands {
 	c.register("users", handlerUsers)
 	c.register("agg", handlerAgg)
 	c.register("feeds", handlerFeeds)
+
 	c.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	c.register("follow", middlewareLoggedIn(handlerFollow))
 	c.register("following", middlewareLoggedIn(handlerFollowing))
+	c.register("unfollow", middlewareLoggedIn(handlerUnfollow))
 
 	return c
 }
