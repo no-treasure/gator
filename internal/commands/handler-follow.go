@@ -10,7 +10,7 @@ import (
 	"github.com/no-treasure/gator/internal/database"
 )
 
-func handlerFollow(s *State, cmd Command) error {
+func handlerFollow(s *State, cmd Command, user database.User) error {
 	if len(cmd.Args) == 0 {
 		return errors.New("!ERROR!: url argument expected")
 	}
@@ -21,13 +21,6 @@ func handlerFollow(s *State, cmd Command) error {
 
 	if feedErr != nil {
 		fmt.Println(feedErr)
-		os.Exit(1)
-	}
-
-	user, userErr := s.DB.GetUser(context.Background(), s.Config.CurrentUserName)
-
-	if userErr != nil {
-		fmt.Println(userErr)
 		os.Exit(1)
 	}
 

@@ -11,7 +11,7 @@ import (
 	"github.com/no-treasure/gator/internal/database"
 )
 
-func handlerAddFeed(s *State, cmd Command) error {
+func handlerAddFeed(s *State, cmd Command, user database.User) error {
 	if len(cmd.Args) == 0 {
 		return errors.New("!ERROR!: feed name argument expected")
 	}
@@ -23,13 +23,6 @@ func handlerAddFeed(s *State, cmd Command) error {
 	}
 
 	url := cmd.Args[1]
-
-	user, userErr := s.DB.GetUser(context.Background(), s.Config.CurrentUserName)
-
-	if userErr != nil {
-		fmt.Println("There is no such user with this name")
-		os.Exit(1)
-	}
 
 	newFeed, reqErr := s.DB.CreateFeed(context.Background(), database.CreateFeedParams{
 		Name:      name,

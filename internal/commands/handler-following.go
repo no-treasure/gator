@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"os"
+
+	"github.com/no-treasure/gator/internal/database"
 )
 
-func handlerFollowing(s *State, cmd Command) error {
+func handlerFollowing(s *State, cmd Command, user database.User) error {
 	res, err := s.DB.GetFeedFollowsForUser(context.Background(), s.Config.CurrentUserName)
 
 	if err != nil {

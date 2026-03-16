@@ -1,7 +1,10 @@
 package commands
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"os"
 
 	_ "github.com/lib/pq"
 	"github.com/no-treasure/gator/internal/config"
@@ -47,6 +50,19 @@ func (c *commands) register(name string, f func(*State, Command) error) {
 
 }
 
+func middlewareLoggedIn(handler func(s *State, cmd Command, user database.User) error) func(*State, Command) error {
+	return func(s *State, c Command) error {
+		user, err := s.DB.GetUser(context.Background(), s.Config.CurrentUserName)
+
+		if err != nil {
+			fmt.Println(err)
+			os.Exit(1)
+		}
+
+		return handler(s, c, user)
+	}
+}
+
 func CreateCommands() commands {
 	c := commands{}
 
@@ -55,10 +71,10 @@ func CreateCommands() commands {
 	c.register("reset", handlerReset)
 	c.register("users", handlerUsers)
 	c.register("agg", handlerAgg)
-	c.register("addfeed", handlerAddFeed)
 	c.register("feeds", handlerFeeds)
-	c.register("follow", handlerFollow)
-	c.register("following", handlerFollowing)
+	c.register("addfeed", middlewareLoggedIn(handlerAddFeed))
+	c.register("follow", middlewareLoggedIn(handlerFollow))
+	c.register("following", middlewareLoggedIn(handlerFollowing))
 
 	return c
 }
