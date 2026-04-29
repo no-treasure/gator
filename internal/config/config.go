@@ -10,8 +10,6 @@ type Config struct {
 	CurrentUserName string `json:"current_user_name"`
 }
 
-const configFileName = "/.gatorconfig.json"
-
 func Read() (Config, error) {
 	configFilePath, err := getConfigFilePath()
 
@@ -61,6 +59,8 @@ func write(cfg Config) error {
 
 	return os.WriteFile(configFilePath, bytes, 0644)
 }
+
+const configFileName = "/.gatorconfig.json"
 
 func getConfigFilePath() (string, error) {
 	homeDir, err := os.UserHomeDir()
