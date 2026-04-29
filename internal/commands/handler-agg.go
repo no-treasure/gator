@@ -2,8 +2,13 @@ package commands
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
+	"strings"
 	"time"
+
+	"github.com/google/uuid"
+	"github.com/no-treasure/gator/internal/database"
 )
 
 func scrapeFeeds(s *State) error {
@@ -22,10 +27,38 @@ func scrapeFeeds(s *State) error {
 	}
 
 	for _, item := range rssFeed.Channel.Item {
-		fmt.Println(item.Title)
+		publishedAt, err := time.Parse(time.RFC1123Z, item.PubDate)
+		if err != nil {
+			publishedAt = time.Now()
+		}
+
+		now := time.Now()
+
+		_, err = s.DB.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   now,
+			UpdatedAt:   now,
+			Title:       item.Title,
+			Url:         item.Link,
+			Description: sql.NullString{String: item.Description, Valid: item.Description != ""},
+			PublishedAt: publishedAt,
+			FeedID:      feed.ID,
+		})
+
+		if err != nil {
+			if isDuplicateKeyError(err) {
+				continue
+			}
+			fmt.Printf("error creating post: %v\n", err)
+		}
 	}
 
 	return nil
+}
+
+func isDuplicateKeyError(err error) bool {
+	return strings.Contains(err.Error(), "duplicate key") ||
+		strings.Contains(err.Error(), "23505")
 }
 
 func handlerAgg(s *State, cmd Command) error {
